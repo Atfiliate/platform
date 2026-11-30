@@ -36,12 +36,16 @@
 				"feature": "Image search in the image browser (pixel)"
 			},
 			{
-				"name": "mailgunToken",
-				"feature": "Queued email (_email_queue)"
+				"name": "mailgunToken2",
+				"feature": "Mailgun API key: sending and Mailgun API calls"
 			},
 			{
 				"name": "mailgunDomain",
-				"feature": "Queued email (_email_queue)"
+				"feature": "Mailgun sending domain (this site's own)"
+			},
+			{
+				"name": "mailgunVerifyKey",
+				"feature": "Mailgun webhook signing key: inbound email check"
 			},
 			{
 				"name": "plivoId",
