@@ -128,21 +128,6 @@ if(setupMode){
 			});
 		});
 	}
-	function clientRedirect(req, res){
-		let path = '/#/project/' + encodeURIComponent(req.params.view);
-	
-		if(req.params.id)
-			path += '/' + encodeURIComponent(req.params.id);
-	
-		let query = new URLSearchParams(req.query).toString();
-	
-		if(query)
-			path += '?' + query;
-	
-		res.redirect(path);
-	}
-
-
 	app.options('/cloud/:path', auto.options);
 	app.post('/cloud/:path', cloudBody, auto.cloud);
 	app.get('/cloud/:path', smallBody, auto.cloud);
