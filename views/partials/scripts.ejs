@@ -15,9 +15,6 @@
 <script src="//www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
 <!--<script src="https://www.gstatic.com/firebasejs/7.6.2/firebase-functions.js"></script>-->
 
-<!-- Alphabetize Presence Tracking -->
-<script type="text/javascript" src="https://a.alphabetize.us/project/presence/component/app.js"></script>
-
 <!-- Logrocket Tracking -->
 <% if(process.env.sentry){ %>
 <script src="https://cdn.ravenjs.com/3.26.4/angular/raven.min.js" crossorigin="anonymous"></script>
@@ -31,6 +28,44 @@
 <script src="https://upload-widget.cloudinary.com/latest/global/all.js"></script> <!--Cloudinary upload widget (cloudinary.openUploadWidget / createUploadWidget)-->
 <script src="vendor/translate.js"></script> <!-- This is custom, because the cdn version does not work with some other scripts -->
 <script src="vendor/script.js"></script> <!--For lazy loading javascript-->
+<!-- Alphabetize Presence Tracking: not in the page head. window.presence is a facade until the real script is loaded (after boot, or at the first call) with the $script loader. -->
+<script>
+(()=>{
+	let src = 'https://a.alphabetize.us/project/presence/component/app.js';
+	let real, pending;
+	let load = ()=>{
+		if(real)
+			return Promise.resolve(real);
+		pending = pending || new Promise((resolve, reject)=>{
+			$script.get(src, ()=>{
+				if(real)
+					return resolve(real);
+				pending = null; // so the next call retries
+				reject(new Error('Presence could not load. Please try again.'));
+			});
+		});
+		return pending;
+	};
+	let facade = {
+		init:		(...a)=>load().then(p=>p.init(...a)),
+		listen:		(...a)=>load().then(p=>p.listen(...a)),
+		device: {
+			init:	(...a)=>load().then(p=>p.device.init(...a)),
+			get:	(...a)=>load().then(p=>p.device.get(...a))
+		}
+	};
+	// The presence script keeps a window.presence it finds, so it is shown none while its own tag runs; what it sets replaces the facade.
+	Object.defineProperty(window, 'presence', {
+		configurable: true,
+		get: ()=>(document.currentScript && document.currentScript.src == src) ? undefined : facade,
+		set: v=>{
+			real = v;
+			Object.defineProperty(window, 'presence', {value: v, writable: true, configurable: true, enumerable: true});
+		}
+	});
+	window.addEventListener('load', ()=>load().catch(e=>console.error(e)));
+})();
+</script>
 <script src="vendor/mousetrap.js"></script> <!--For keybindings-->
 <script src="vendor/chance.js"></script> <!--For creating fake content-->
 <script src="<%= (typeof shell != 'undefined' && shell.version == 2) ? shell.base : 'https://a.alphabetize.us/project/code/cloud/code/iZTQIVnPzPW7b2CzNUmO;WAEzasxjWZSggmwP3MER;' %>app.js"></script>
