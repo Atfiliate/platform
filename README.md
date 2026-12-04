@@ -73,7 +73,7 @@ Three docs, three scopes:
 
 `/__core/health` lists leftovers by name in settings mode: `CONFIG_ENV_UNUSED config.<key>`, `ENV_UNUSED systemEmail`, `LEGACY_SUBSITE_MAP`, `LEGACY_FIELD admin/settings.domain`, `SITE_JSON_BRAND_UNUSED`.
 
-Core settings (tabs): General `configSource`, `environment`, `title`, `description`, `homeGroup`; Branding `logo`, `tagline`, `favicon`, `icons`, `colorPrimary`, `colorSecondary`, `colorPrimaryContrast`, `css`; Sign-in `login`; Integrations `stripePublishableKey`, `cloudinaryCloudName`, `cloudinaryUploadPreset`, `googleClientId`, `googleApiKey`, `googleMapsKey`, `pushPublicKey`, `addonPublicKey`; Messaging `systemEmailName`, `systemEmail`. `environment` = `beta` adds a red BETA bar at the top and bottom of every page shell and a thin red frame that never takes clicks.
+Core settings (tabs): General `configSource`, `environment`, `title`, `description`, `homeGroup`; Branding `logo`, `tagline`, `favicon`, `icons`, `colorPrimary`, `colorSecondary`, `colorPrimaryContrast`, `css`; Sign-in `login`; Integrations `stripePublishableKey`, `cloudinaryCloudName`, `cloudinaryUploadPreset`, `googleClientId`, `googleApiKey`, `pushPublicKey`, `addonPublicKey`; Messaging `systemEmailName`, `systemEmail`. `environment` = `beta` adds a red BETA bar at the top and bottom of every page shell and a thin red frame that never takes clicks.
 
 ## Env
 
