@@ -95,12 +95,7 @@
 		"googleApiKey": {
 			"type": "string", "pattern": "^[A-Za-z0-9_-]{20,64}$", "client": "gapi.key",
 			"label": "Google browser API key", "group": "Integrations", "section": "Google",
-			"description": "Browser API key for Google APIs (pickers, sheets). It is visible to visitors by design, so restrict it to this site's domains in Google Cloud."
-		},
-		"googleMapsKey": {
-			"type": "string", "pattern": "^[A-Za-z0-9_-]{20,64}$", "client": "gapi.mapKey",
-			"label": "Google Maps key", "group": "Integrations", "section": "Google",
-			"description": "Browser key for Google Maps, if a product shows maps. Restrict it to this site's domains."
+			"description": "Browser API key for Google APIs (maps, pickers, sheets). It is visible to visitors by design, so restrict it to this site's domains in Google Cloud."
 		},
 		"pushPublicKey": {
 			"type": "string", "pattern": "^[A-Za-z0-9_-]{40,200}$", "client": "fire.messagingKey",
