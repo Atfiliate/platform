@@ -28,6 +28,9 @@ app.set('view engine', 'ejs');
 app.disable('x-powered-by');
 app.use(require('./cloud/headers.js').create(process.env));
 app.use(compression());
+// Vendor libraries change only with a core deploy: reuse for an hour, then refresh in the background for a day.
+// Code routes (/component, /project, /cloud) are left alone: ETag revalidation on every load shows a publish right away.
+app.use('/vendor', express.static(__dirname + '/public/vendor', {setHeaders: res=>res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400')}));
 app.use(express.static(__dirname + '/public'));
 
 // Request bodies are parsed only on the routes that take them (cloud handlers).
