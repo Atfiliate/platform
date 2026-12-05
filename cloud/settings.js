@@ -9,7 +9,12 @@
 const CORE = require('../install/settings.schema.json').settings;
 
 const DOC = 'admin/settings';
-const TYPES = ['string', 'text', 'number', 'integer', 'boolean', 'enum', 'list', 'url', 'email', 'json', 'jwk'];
+const TYPES = ['string', 'text', 'number', 'integer', 'boolean', 'enum', 'list', 'url', 'email', 'json', 'jwk', 'palette'];
+// palette: custom shades for a theme color, {<shade>: '#hex'} plus optional contrast lists {contrastDarkColors|contrastLightColors|contrastStrongLightColors: [<shade>]}.
+// Shades are the Angular Material palette names; the page extends the named color's palette with them. Any other key is refused.
+const PALETTE_SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', 'A100', 'A200', 'A400', 'A700'];
+const PALETTE_CONTRAST = ['contrastDarkColors', 'contrastLightColors', 'contrastStrongLightColors'];
+const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 // jwk: a PUBLIC JSON Web Key only. Private members are refused, so a signing key can never be stored as a setting or reach the page.
 const JWK_PRIVATE = ['d', 'p', 'q', 'dp', 'dq', 'qi', 'oth', 'k'];
 const KEY = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
@@ -90,6 +95,25 @@ function coerce(def, v){
 		if(v === null || typeof v != 'object') return {error: 'must be a JSON object or list'};
 		if(JSON.stringify(v).length > MAX_TEXT) return {error: `must be at most ${MAX_TEXT} characters as JSON`};
 		return {value: clone(v)};
+	}
+	if(t == 'palette'){
+		if(!v || typeof v != 'object' || Array.isArray(v)) return {error: 'must be a palette object, for example {"500": "#3F51B5"}'};
+		let keys = Object.keys(v);
+		if(!keys.length) return {error: 'must set at least one shade'};
+		let out = {};
+		for(const k of keys){
+			if(PALETTE_SHADES.includes(k)){
+				let c = typeof v[k] == 'string' ? v[k].trim() : v[k];
+				if(typeof c != 'string' || !HEX_COLOR.test(c)) return {error: `shade ${k} must be a hex color (#RGB or #RRGGBB)`};
+				out[k] = c;
+			}else if(PALETTE_CONTRAST.includes(k)){
+				let list = v[k];
+				if(!Array.isArray(list) || !list.length || !list.every(x=>PALETTE_SHADES.includes(x))) return {error: `${k} must be a list of shade names (${PALETTE_SHADES.join(', ')})`};
+				out[k] = list.slice();
+			}else return {error: `unknown key ${k}: use shade names (${PALETTE_SHADES.join(', ')}) or ${PALETTE_CONTRAST.join(', ')}; text contrast is its own setting`};
+		}
+		if(!Object.keys(out).some(k=>PALETTE_SHADES.includes(k))) return {error: 'must set at least one shade'};
+		return {value: out};
 	}
 	if(t == 'jwk'){
 		if(!v || typeof v != 'object' || Array.isArray(v) || typeof v.kty != 'string') return {error: 'must be a JSON Web Key object with kty'};
@@ -272,7 +296,7 @@ function canManage(roles, scope){
 
 const STUDIO_DOC = 'admin/studio';
 let shared = null, studio = null;
-module.exports = {create, canManage, coerce, checkDef, SettingError, named, DOC, STUDIO_DOC, CORE, TYPES,
+module.exports = {create, canManage, coerce, checkDef, SettingError, named, DOC, STUDIO_DOC, CORE, TYPES, PALETTE_SHADES, PALETTE_CONTRAST,
 	get shared(){ return shared || (shared = create()); },
 	// Studio settings: their own doc (admin/studio), all definitions in its schema map.
 	get studio(){ return studio || (studio = create({doc: STUDIO_DOC, core: {}, scope: 'studio'})); }};

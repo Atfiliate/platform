@@ -270,3 +270,29 @@ test('sms sender: a site-defined serviceNumber setting resolves through siteConf
 	assert.strictEqual(sc.value('serviceNumber', null), '15551230000');
 	assert.strictEqual(build({values: migrated}).sc.value('serviceNumber', null), null);
 });
+
+test('palettes: shades and text contrast merge into color.customPrimary / customSecondary; sub-site shades replace the set; none set: color unchanged', ()=>{
+	const shades = {'500': '#00CCFF', '700': '#0099CC', contrastLightColors: ['500', '700']};
+	let {sc} = build({values: Object.assign({}, migrated, {colorPrimaryShades: shades, colorPrimaryContrast: 'light', colorSecondaryShades: {A200: '#11DDFF'}, colorSecondaryContrast: 'dark'}),
+		sites: [Object.assign({}, subDoc, {overrides: Object.assign({}, subDoc.overrides, {colorPrimaryShades: {'500': '#FF0000'}})})]});
+	let main = sc.page('main.example', null);
+	assert.deepStrictEqual(main.color, {primary: 'indigo', secondary: 'amber',
+		customPrimary: {'500': '#00CCFF', '700': '#0099CC', contrastLightColors: ['500', '700'], contrastDefaultColor: 'light'},
+		customSecondary: {A200: '#11DDFF', contrastDefaultColor: 'dark'}});
+	assert.deepStrictEqual(sc.page('sub.example', null).color.customPrimary, {'500': '#FF0000', contrastDefaultColor: 'light'});
+	// the stored value is not changed by building a page
+	assert.deepStrictEqual(sc.value('colorPrimaryShades', null), shades);
+	// no palette settings: color holds only the palette names (same as before this setting existed)
+	assert.deepStrictEqual(build({values: migrated}).sc.page('main.example', null).color, {primary: 'indigo', secondary: 'amber'});
+	// contrast alone: as before
+	assert.deepStrictEqual(build({values: Object.assign({}, migrated, {colorPrimaryContrast: 'dark'})}).sc.page('main.example', null).color,
+		{primary: 'indigo', secondary: 'amber', customPrimary: {contrastDefaultColor: 'dark'}});
+	// env mode is not affected by palette settings
+	assert.deepStrictEqual(build({values: {colorPrimaryShades: shades}}).sc.page('main.example', null).color, {primary: 'teal', secondary: 'amber'});
+});
+
+test('setPath merges a map into a map already at the path and replaces anything else', ()=>{
+	let o = {};
+	SC.setPath(o, 'a.b.c', 1); SC.setPath(o, 'a.b', {d: 2}); SC.setPath(o, 'a.e', [1]); SC.setPath(o, 'a.e', [2]); SC.setPath(o, 'a.b.c', 'x');
+	assert.deepStrictEqual(o, {a: {b: {c: 'x', d: 2}, e: [2]}});
+});

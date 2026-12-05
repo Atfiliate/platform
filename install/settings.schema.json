@@ -62,6 +62,21 @@
 			"label": "Text on primary color", "group": "Branding", "section": "Colors",
 			"description": "Text color on the primary color (toolbar, primary buttons): light or dark. Unset: the palette's own contrast."
 		},
+		"colorPrimaryShades": {
+			"type": "palette", "client": "color.customPrimary", "override": true,
+			"label": "Primary color shades", "group": "Branding", "section": "Colors",
+			"description": "Custom shades on top of the primary color's palette, for example {\"500\": \"#3F51B5\"}. Keys: 50-900, A100-A700 (hex colors) and optional contrastDarkColors / contrastLightColors / contrastStrongLightColors (lists of shade names). Shade 500 is the main toolbar and button color. Unset: the palette as is. A sub-site's value replaces the whole set."
+		},
+		"colorSecondaryShades": {
+			"type": "palette", "client": "color.customSecondary", "override": true,
+			"label": "Accent color shades", "group": "Branding", "section": "Colors",
+			"description": "Custom shades on top of the accent color's palette, same keys as the primary shades. Unset: the palette as is. A sub-site's value replaces the whole set."
+		},
+		"colorSecondaryContrast": {
+			"type": "enum", "options": ["light", "dark"], "client": "color.customSecondary.contrastDefaultColor", "override": true,
+			"label": "Text on accent color", "group": "Branding", "section": "Colors",
+			"description": "Text color on the accent color (accent buttons, highlights): light or dark. Unset: the palette's own contrast."
+		},
 		"css": {
 			"type": "text", "maxLength": 20000, "client": "css", "override": true,
 			"label": "Custom CSS", "group": "Branding", "section": "Custom CSS",

@@ -16,10 +16,14 @@ const {named} = require('./settings.js');
 const PRIVATE_SUBSITE = ['createdBy', 'createdOn', 'updatedBy', 'updatedOn', 'heroku', 'purcahse', 'purchase', 'premium', 'root', '$registration'];
 const clone = v=>v === undefined ? v : JSON.parse(JSON.stringify(v));
 
+const isMap = v=>!!v && typeof v == 'object' && !Array.isArray(v);
+// Puts v at a dotted path. Two definitions may feed one object (a palette at color.customPrimary and its text
+// contrast at color.customPrimary.contrastDefaultColor), so a map value is merged into a map already there.
 function setPath(o, path, v){
 	let keys = path.split('.'), last = keys.pop();
-	keys.forEach(k=>{ o = (o[k] && typeof o[k] == 'object') ? o[k] : (o[k] = {}); });
-	o[last] = v;
+	keys.forEach(k=>{ o = isMap(o[k]) ? o[k] : (o[k] = {}); });
+	if(isMap(o[last]) && isMap(v)) Object.assign(o[last], v);
+	else o[last] = v;
 }
 
 function parseConfig(env){
