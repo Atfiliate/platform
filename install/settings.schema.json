@@ -131,6 +131,31 @@
 			"type": "email", "override": true,
 			"label": "Sender email", "group": "Messaging", "section": "Email",
 			"description": "Address system emails come from (invites, PINs, receipts, notifications). Its domain must be set up for sending. A sub-site can send from its own address."
+		},
+		"invoicesImg": {
+			"type": "url", "client": "invoices.img",
+			"label": "Invoices icon", "group": "Invoices", "section": "Images",
+			"description": "Image shown for the Invoices & Receipts add-on."
+		},
+		"invoicesFinanceImg": {
+			"type": "url", "client": "invoices.financeImg",
+			"label": "Expenses icon", "group": "Invoices", "section": "Images",
+			"description": "Image shown for the Expenses add-on and its tile in Invoices."
+		},
+		"invoicesBudgetsImg": {
+			"type": "url", "client": "invoices.budgetsImg",
+			"label": "Budgets icon", "group": "Invoices", "section": "Images",
+			"description": "Image shown for the Budgets add-on."
+		},
+		"invoicesCartKey": {
+			"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$", "client": "invoices.cartKey",
+			"label": "Cart storage key prefix", "group": "Invoices", "section": "Browser storage",
+			"description": "Prefix of the browser storage key for a guest's cart (the group id is added). Changing it forgets carts already saved in browsers."
+		},
+		"invoicesLinkKey": {
+			"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$", "client": "invoices.linkKey",
+			"label": "Invoice link storage key", "group": "Invoices", "section": "Browser storage",
+			"description": "Browser storage key that keeps an opened invoice link across the sign-in redirect. Changing it drops a link that is mid sign-in."
 		}
 	}
 }
