@@ -58,7 +58,7 @@ const adminHtml = '<md-sidenav>\n\t\t\t<md-list>\n\t\t\t\t<md-list-item>Tools</m
 	let site = s.data['dev/site'];
 	assert.strictEqual(site.projectId, 'site'); assert.strictEqual(site.default, true); assert.strictEqual(site.stage, 'prod');
 	for(const n of ['pixel', 'cl_img', 'proxy', 'shortCode', 'swConfig']) assert.ok(site.cloud[n] && site.cloud[n].code.includes('init'), n);
-	for(const n of ['site.json', 'site.css', 'manifest.json', 'firebase-sw.js']) assert.ok(site.component[n], n);
+	for(const n of ['site.json', 'site.css', 'firebase-sw.js']) assert.ok(site.component[n], n);
 	assert.deepStrictEqual(Object.keys(site.cloud).filter(n=>n[0] == '_'), ['__ready']);
 	assert.ok(site.cloud.__ready.code.includes('init'));
 	assert.ok(s.data['dev/adm1'].page.html.includes('/site?v=site'));

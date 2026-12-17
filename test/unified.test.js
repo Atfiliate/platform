@@ -52,10 +52,10 @@ test('env mode: same config as before (env, then site.json brand, then sub-site 
 });
 
 const migrated = {configSource: 'settings', title: 'Main', description: 'Main desc', login: 'Google,Email,Quick Connect', stripePublishableKey: 'pk_live_abc123',
-	cloudinaryCloudName: 'cn', cloudinaryUploadPreset: 'up', colorPrimary: 'indigo', colorSecondary: 'amber', logo: 'mainlogo', tagline: 'Main tag',
+	cloudinaryCloudName: 'cn', cloudinaryUploadPreset: 'up', colorPrimary: 'indigo', colorSecondary: 'amber', logo: 'https://res.cloudinary.com/cn/image/upload/v1/mainlogo.png', tagline: 'Main tag',
 	googleClientId: 'cid.apps.example', googleApiKey: 'AIzaSyA_0123456789abcdefghij', pushPublicKey: 'B'.repeat(80), systemEmail: 'system@main.example', environment: 'beta'};
 const subDoc = {host: 'sub.example', domain: 'https://sub.example', enabled: true,
-	overrides: {title: 'Sub', logo: 'sublogo', homeGroup: 'G1', css: 'b{}', systemEmail: 'hello@sub.example'},
+	overrides: {title: 'Sub', logo: 'https://res.cloudinary.com/cn/image/upload/v1/sublogo.png', homeGroup: 'G1', css: 'b{}', systemEmail: 'hello@sub.example'},
 	meta: {createdBy: 'adminUid', heroku: {cname: 'c'}, emailDomain: 'sub.example'}};
 
 test('settings mode: defaults, then main values, then sub-site overrides, then page title; env gives only firebase', ()=>{
@@ -63,20 +63,20 @@ test('settings mode: defaults, then main values, then sub-site overrides, then p
 	assert.strictEqual(sc.mode(), 'settings');
 	let main = sc.page('main.example', null, 'beta');
 	assert.deepStrictEqual(main.firebase, FB);
-	assert.strictEqual(main.title, 'Main'); assert.strictEqual(main.icon, 'mainlogo'); assert.strictEqual(main.subTitle, 'Main tag');
+	assert.strictEqual(main.title, 'Main'); assert.strictEqual(main.icon, 'https://res.cloudinary.com/cn/image/upload/v1/mainlogo.png'); assert.strictEqual(main.subTitle, 'Main tag');
 	assert.deepStrictEqual(main.gapi, {clientId: 'cid.apps.example', key: 'AIzaSyA_0123456789abcdefghij'});
 	assert.deepStrictEqual(main.cloudinary, {cloudName: 'cn', uploadPreset: 'up'});
 	assert.strictEqual(main.stripe, 'pk_live_abc123');
 	assert.strictEqual(main.fire.messagingKey, 'B'.repeat(80));
 	assert.strictEqual(main.origin, 'https://main.example');
-	assert.deepStrictEqual(main.site, {brand: {name: 'Main', logo: 'mainlogo', tagline: 'Main tag'}, nav: [{label: 'Home', href: '/', auth: false}]});
+	assert.deepStrictEqual(main.site, {brand: {name: 'Main', logo: 'https://res.cloudinary.com/cn/image/upload/v1/mainlogo.png', tagline: 'Main tag'}, nav: [{label: 'Home', href: '/', auth: false}]});
 	// nothing else from env config, site.json brand or the legacy map leaks in
 	assert.strictEqual(main.firebaseString, undefined);
 	assert.strictEqual(main.groupId, undefined);
 	assert.ok(!JSON.stringify(main).includes('system@main.example'));
 	let sub = sc.page('SUB.example', {page: {title: 'Page T'}});
 	assert.strictEqual(sub.title, 'Page T');
-	assert.strictEqual(sub.icon, 'sublogo'); assert.strictEqual(sub.groupId, 'G1'); assert.strictEqual(sub.css, 'b{}');
+	assert.strictEqual(sub.icon, 'https://res.cloudinary.com/cn/image/upload/v1/sublogo.png'); assert.strictEqual(sub.groupId, 'G1'); assert.strictEqual(sub.css, 'b{}');
 	assert.strictEqual(sub.subTitle, 'Main tag');
 	assert.strictEqual(sub.origin, 'https://sub.example'); assert.strictEqual(sub.host, 'sub.example');
 	let s = JSON.stringify(sub);
@@ -86,8 +86,8 @@ test('settings mode: defaults, then main values, then sub-site overrides, then p
 	assert.strictEqual(sc.server('main.example').email, 'system@main.example');
 	assert.strictEqual(sc.server('main.example').title, 'Main');
 	assert.notStrictEqual(sc.server('main.example'), sc.server('main.example'));
-	assert.strictEqual(sc.value('logo', 'sub.example'), 'sublogo');
-	assert.strictEqual(sc.value('logo', 'other.example'), 'mainlogo');
+	assert.strictEqual(sc.value('logo', 'sub.example'), 'https://res.cloudinary.com/cn/image/upload/v1/sublogo.png');
+	assert.strictEqual(sc.value('logo', 'other.example'), 'https://res.cloudinary.com/cn/image/upload/v1/mainlogo.png');
 });
 
 test('settings mode: missing sender and origin are named; env leftovers and legacy fields are listed (names only)', ()=>{
@@ -151,9 +151,9 @@ test('sites.write: validates host, domain, overrides and meta; creates then upda
 	assert.strictEqual(d.meta.createdBy, 'u1'); assert.ok(d.meta.createdOn instanceof Date);
 	const ts = {toDate: ()=>new Date()};
 	d.meta.heroku = {status: 'ok'}; d.meta.createdOn = ts;
-	await st.write({db: f.db, uid: 'u2', host: 'new.example', patch: {overrides: {title: null, logo: 'l'}, enabled: false}});
+	await st.write({db: f.db, uid: 'u2', host: 'new.example', patch: {overrides: {title: null, logo: 'https://res.cloudinary.com/cn/image/upload/v1/l.png'}, enabled: false}});
 	d = f.store['admin/settings/sites/new.example'];
-	assert.deepStrictEqual(d.overrides, {systemEmail: 'a@new.example', logo: 'l'});
+	assert.deepStrictEqual(d.overrides, {systemEmail: 'a@new.example', logo: 'https://res.cloudinary.com/cn/image/upload/v1/l.png'});
 	assert.strictEqual(d.enabled, false); assert.strictEqual(d.meta.createdOn, ts); assert.deepStrictEqual(d.meta.heroku, {status: 'ok'});
 	assert.strictEqual(d.meta.updatedBy, 'u2');
 	assert.deepStrictEqual(f.logs[1].keys, ['enabled', 'logo', 'title']);
@@ -269,4 +269,30 @@ test('sms sender: a site-defined serviceNumber setting resolves through siteConf
 	assert.strictEqual(sc.mode(), 'settings');
 	assert.strictEqual(sc.value('serviceNumber', null), '15551230000');
 	assert.strictEqual(build({values: migrated}).sc.value('serviceNumber', null), null);
+});
+
+test('palettes: shades and text contrast merge into color.customPrimary / customSecondary; sub-site shades replace the set; none set: color unchanged', ()=>{
+	const shades = {'500': '#00CCFF', '700': '#0099CC', contrastLightColors: ['500', '700']};
+	let {sc} = build({values: Object.assign({}, migrated, {colorPrimaryShades: shades, colorPrimaryContrast: 'light', colorSecondaryShades: {A200: '#11DDFF'}, colorSecondaryContrast: 'dark'}),
+		sites: [Object.assign({}, subDoc, {overrides: Object.assign({}, subDoc.overrides, {colorPrimaryShades: {'500': '#FF0000'}})})]});
+	let main = sc.page('main.example', null);
+	assert.deepStrictEqual(main.color, {primary: 'indigo', secondary: 'amber',
+		customPrimary: {'500': '#00CCFF', '700': '#0099CC', contrastLightColors: ['500', '700'], contrastDefaultColor: 'light'},
+		customSecondary: {A200: '#11DDFF', contrastDefaultColor: 'dark'}});
+	assert.deepStrictEqual(sc.page('sub.example', null).color.customPrimary, {'500': '#FF0000', contrastDefaultColor: 'light'});
+	// the stored value is not changed by building a page
+	assert.deepStrictEqual(sc.value('colorPrimaryShades', null), shades);
+	// no palette settings: color holds only the palette names (same as before this setting existed)
+	assert.deepStrictEqual(build({values: migrated}).sc.page('main.example', null).color, {primary: 'indigo', secondary: 'amber'});
+	// contrast alone: as before
+	assert.deepStrictEqual(build({values: Object.assign({}, migrated, {colorPrimaryContrast: 'dark'})}).sc.page('main.example', null).color,
+		{primary: 'indigo', secondary: 'amber', customPrimary: {contrastDefaultColor: 'dark'}});
+	// env mode is not affected by palette settings
+	assert.deepStrictEqual(build({values: {colorPrimaryShades: shades}}).sc.page('main.example', null).color, {primary: 'teal', secondary: 'amber'});
+});
+
+test('setPath merges a map into a map already at the path and replaces anything else', ()=>{
+	let o = {};
+	SC.setPath(o, 'a.b.c', 1); SC.setPath(o, 'a.b', {d: 2}); SC.setPath(o, 'a.e', [1]); SC.setPath(o, 'a.e', [2]); SC.setPath(o, 'a.b.c', 'x');
+	assert.deepStrictEqual(o, {a: {b: {c: 'x', d: 2}, e: [2]}});
 });

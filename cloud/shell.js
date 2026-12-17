@@ -42,7 +42,6 @@ function brand(config, site){
 	if(b.name) config.title = b.name;
 	if(b.favicon) config.favicon = b.favicon;
 	if(typeof b.description == 'string') config.description = b.description;
-	if(b.icons) config.icons = {...(config.icons || {}), ...b.icons};
 	config.site = {brand: {name: b.name || config.title || '', logo: b.logo || '', tagline: b.tagline || ''}, nav: nav(site)};
 	if(t.primary || t.accent)
 		config.color = {...(config.color || {}), ...(t.primary ? {primary: t.primary} : {}), ...(t.accent ? {secondary: t.accent} : {})};
@@ -69,7 +68,6 @@ function locals(project, site){
 	return {
 		version: v,
 		base: v == 2 ? CORE_BASE : SHARED_BASE,
-		manifest: v == 2 && comp['manifest.json'] ? '/component/manifest.json' : null,
 		header: v == 2 && site.header == 'default' ? CORE_BASE + 'header.html' : null,
 		head: v == 2 ? head : ''
 	};

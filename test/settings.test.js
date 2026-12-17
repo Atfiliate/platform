@@ -211,3 +211,20 @@ test('watch error: named, waiters released (no hang), retried', async ()=>{
 	assert.deepStrictEqual(errs, ['SETTINGS_WATCH_FAILED']);
 	assert.strictEqual(calls, 1);
 });
+
+test('palette type: shades as hex colors and contrast lists of shade names; anything else is SETTING_INVALID (named)', ()=>{
+	const def = {type: 'palette'};
+	assert.deepStrictEqual(S.coerce(def, {'500': ' #00CCFF ', A200: '#0cf', contrastLightColors: ['500', 'A200']}), {value: {'500': '#00CCFF', A200: '#0cf', contrastLightColors: ['500', 'A200']}});
+	for(const bad of [null, 'blue', ['#000'], {}, {'500': 'blue'}, {'500': '#12345'}, {'500': 5}, {'550': '#000000'}, {'hue-2': '#000000'}, {default: '#000000'},
+		{contrastDefaultColor: 'light', '500': '#000000'}, {contrastDarkColors: ['500']}, {'500': '#000000', contrastDarkColors: ['999']}, {'500': '#000000', contrastDarkColors: []}])
+		assert.ok(S.coerce(def, bad).error, JSON.stringify(bad));
+	let s = S.create({log: quiet});
+	s.load({values: {colorPrimaryShades: {'500': '#00CCFF'}, colorSecondaryShades: {'500': 'green'}}});
+	assert.deepStrictEqual(s.get('colorPrimaryShades'), {'500': '#00CCFF'});
+	assert.throws(()=>s.get('colorSecondaryShades'), e=>e.code == 'SETTING_INVALID' && e.setting == 'colorSecondaryShades');
+	assert.ok(s.problems().some(p=>p.code == 'SETTING_INVALID' && p.name == 'colorSecondaryShades'));
+	let v = s.validate({colorPrimaryShades: {'hue-3': '#33EEFF'}});
+	assert.ok(v.errors.some(e=>e.code == 'SETTING_INVALID' && e.name == 'colorPrimaryShades'));
+	// a site definition may use the type too
+	assert.deepStrictEqual(S.checkDef('brandShades', {type: 'palette', client: 'brand.shades'}), []);
+});
