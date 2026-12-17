@@ -30,7 +30,18 @@
 		"logo": {
 			"type": "string", "maxLength": 2000, "client": "icon", "override": true,
 			"label": "Logo", "group": "Branding", "section": "Logo",
-			"description": "Logo image in the header: an https URL or a Cloudinary image id. Shown square, about 100 px."
+			"pattern": "^https://res\\.cloudinary\\.com/[A-Za-z0-9_-]+/image/upload/v[0-9]+/[^/?#][^?#]*$",
+			"description": "Logo image in the header and the installed app's icons: a Cloudinary upload URL without transformations (https://res.cloudinary.com/<cloud>/image/upload/v<version>/<id>), square, at least 512 px. The app icons are cut from it at 192, 512 (also maskable) and 180 px."
+		},
+		"shortName": {
+			"type": "string", "maxLength": 12, "client": "shortName", "override": true,
+			"label": "Short name", "group": "Branding", "section": "Logo",
+			"description": "The installed app's label on the home screen (12 characters at most)."
+		},
+		"appStartUrl": {
+			"type": "string", "maxLength": 200, "client": "appStartUrl", "pattern": "^/[^\\s]*$",
+			"label": "App start page", "group": "Branding", "section": "Logo",
+			"description": "The page the installed app opens, a path on this site such as /me. It is also the app's identity: changing it makes installed copies a different app."
 		},
 		"tagline": {
 			"type": "string", "maxLength": 160, "client": "subTitle", "override": true,
@@ -41,11 +52,6 @@
 			"type": "string", "maxLength": 2000, "client": "favicon", "override": true,
 			"label": "Favicon", "group": "Branding", "section": "Logo",
 			"description": "Small icon in the browser tab and bookmarks: an https URL to a .ico or .png image."
-		},
-		"icons": {
-			"type": "json", "client": "icons",
-			"label": "App icons", "group": "Branding", "section": "Logo",
-			"description": "Home-screen icon URLs by size, for example {\"ico144\": \"https://...\", \"ico152\": \"https://...\"}."
 		},
 		"colorPrimary": {
 			"type": "string", "maxLength": 40, "client": "color.primary", "override": true,

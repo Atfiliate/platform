@@ -4,13 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><%= config.title %></title>
 
-<% if(typeof shell != 'undefined' && shell.manifest){ %>
-  <link rel="manifest" href="<%= shell.manifest %>">
-<% }else if(process.env.manifest){ %>
-  <link rel="manifest" href="/component/manifest.json">
-<% }else{ %>
-  <link rel="manifest" href="/manifest.json">
-<% } %>
+<link rel="manifest" href="/manifest.json">
 
 
 <% if(config.favicon){ %>
@@ -20,11 +14,14 @@
 <meta name="description" content="<%= config.description %>">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="<%= config.title %>">
-<link rel="apple-touch-icon" href="<%= config?.icons?.ico152 %>">
-<meta name="msapplication-TileImage" content="<%= config?.icons?.ico144 %>">
-<meta name="msapplication-TileColor" content="#2F3BA2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<% if(locals.web){ %>
+<meta name="theme-color" content="<%= web.themeColor %>">
+<meta name="apple-mobile-web-app-title" content="<%= web.shortName %>">
+<link rel="apple-touch-icon" sizes="180x180" href="<%= web.touchIcon %>">
+<meta name="msapplication-TileImage" content="<%= web.tileIcon %>">
+<meta name="msapplication-TileColor" content="<%= web.themeColor %>">
+<% } %>
 
 <link rel="stylesheet" href="//ajax.googleapis.com/ajax/libs/angular_material/1.2.1/angular-material.min.css">
 <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">

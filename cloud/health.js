@@ -25,7 +25,7 @@ function timeout(promise, name){
 	]);
 }
 
-function create({Fire, auth, env, settings, studio, sites, siteConfig}){
+function create({Fire, auth, env, settings, studio, sites, siteConfig, webApp}){
 	if(!Fire) throw new Error('health: Fire is required');
 	if(!auth) throw new Error('health: auth is required');
 	env = env || process.env;
@@ -120,6 +120,8 @@ function create({Fire, auth, env, settings, studio, sites, siteConfig}){
 				c.errors.forEach(e=>errors.push(e));
 				c.warnings.forEach(w=>warnings.push(w));
 			}
+			// Install metadata for the main site (/manifest.json): missing name, icon or colors.
+			if(webApp) webApp().forEach(e=>errors.push(e));
 			return {
 				status: errors.length ? 'error' : 'ok',
 				manifestVersion: manifest.version,
