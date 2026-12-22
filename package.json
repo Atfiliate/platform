@@ -45,5 +45,8 @@
 	"allowScripts": {
 		"@firebase/util": false,
 		"protobufjs": false
+	},
+	"devDependencies": {
+		"jsdom": "31.3.0"
 	}
 }
