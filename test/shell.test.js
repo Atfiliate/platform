@@ -98,6 +98,8 @@ test('templates: shell 1 keeps shared URLs; shell 2 uses the site project client
 		let h = render('partials/head.ejs', s1), sc = render('partials/scripts.ejs', s1);
 		assert.ok(h.includes(shell.SHARED_BASE + 'site.css'));
 		assert.ok(sc.includes('https:' + shell.SHARED_BASE + 'app.js'));
+		assert.ok(sc.indexOf('angularjs/1.8.0/angular.min.js') < sc.indexOf('orderByNatural.js'));
+		assert.ok(sc.indexOf('orderByNatural.js') < sc.indexOf(shell.SHARED_BASE + 'app.js'));
 		assert.ok(!sc.includes('/project/site/'));
 		assert.ok(!h.includes('<script>t</script>'));
 	}
@@ -109,6 +111,8 @@ test('templates: shell 1 keeps shared URLs; shell 2 uses the site project client
 	assert.strictEqual(h.split('<script>t</script>').length, 2);
 	for(let f of ['app.js', 'services.js', 'directives.js'])
 		assert.ok(sc.includes(`src="/project/site/component/${f}"`), f);
+	assert.ok(sc.indexOf('angularjs/1.8.0/angular.min.js') < sc.indexOf('orderByNatural.js'));
+	assert.ok(sc.indexOf('orderByNatural.js') < sc.indexOf('/project/site/component/app.js'));
 	assert.ok(page.includes(`<div ng-include="'/project/site/component/header.html'"></div>`));
 	let plain = render('pages/index.ejs', null);
 	assert.ok(plain.includes(`<div ng-include="tools.component('header')"></div>`));
