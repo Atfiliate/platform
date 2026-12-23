@@ -61,6 +61,7 @@ if(setupMode){
 	var fire = require("./cloud/fire.js");
 	var auto = require("./cloud/auto.js");
 	var shell = require("./cloud/shell.js");
+	var webApp = require("./cloud/webApp.js");
 
 	var siteSettings = require("./cloud/settings.js").shared;
 	var studioSettings = require("./cloud/settings.js").studio;
@@ -112,6 +113,12 @@ if(setupMode){
 			return null;
 		}
 	}
+	let warned = {};
+	function warnOnce(code, name){
+		if(warned[code + name]) return;
+		warned[code + name] = true;
+		console.warn(code + ' ' + name);
+	}
 	function renderApp(request, response){
 		if(request.query.rootSetup){
 			response.render('pages/setup');
@@ -122,9 +129,13 @@ if(setupMode){
 			let site = shell.read(siteProject);
 			let project = auto.getProject(request.params.view, request.query.v);
 			let env = environment();
-			let config = siteConfig.page(String(request.headers.host || '').toLowerCase(), project, env);
+			let host = String(request.headers.host || '').toLowerCase();
+			let config = siteConfig.page(host, project, env);
+			// Head install tags (theme-color, home-screen icon and label) match /manifest.json for this host.
+			let web = webApp.build(siteConfig.page(host, null), siteProject);
+			web.errors.forEach(e=>warnOnce(e.code, e.name));
 			
-			app.render('pages/index', {config, shell: shell.locals(siteProject, site), env: {name: env, beta: env == 'beta'}}, (e, html)=>{
+			app.render('pages/index', {config, web: web.app, shell: shell.locals(siteProject, site), env: {name: env, beta: env == 'beta'}}, (e, html)=>{
 				if(e)
 					return response.status(500).send(e.message || e);
 				response.send(html);
@@ -157,7 +168,8 @@ if(setupMode){
 	app.post('/project/cloud/:cloud', cloudBody, auto.project);
 	
 	// Phase 0: root/admin-only health check and dry-run install plan (names only, read-only).
-	var health = require('./cloud/health.js').create({Fire: auto.Fire, auth: ()=>getAuth(), env: process.env, settings: siteSettings, studio: studioSettings, sites, siteConfig});
+	var health = require('./cloud/health.js').create({Fire: auto.Fire, auth: ()=>getAuth(), env: process.env, settings: siteSettings, studio: studioSettings, sites, siteConfig,
+		webApp: ()=>webApp.build(siteConfig.page('', null), shell.project(auto.getProject, 'site')).errors});
 	app.get('/__core/health', health.route('health'));
 	app.get('/__core/install/plan', health.route('plan'));
 
@@ -173,6 +185,13 @@ if(setupMode){
 	});
 	app.get('/__core/settings', settingsRoute.read);
 	app.post('/__core/settings', smallBody, settingsRoute.save);
+
+	// Web app manifest per host (cloud/webApp.js): name, short name, icons from the logo, colors from the theme sheet.
+	app.get('/manifest.json', webApp.route({
+		ready: ()=>siteSettings.ready(3000),
+		page: host=>siteConfig.page(host, null),
+		project: ()=>shell.project(auto.getProject, 'site')
+	}));
 
 	app.get('/', renderApp);
 	app.get('/:view', renderApp);

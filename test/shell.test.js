@@ -19,7 +19,7 @@ test('no site project / no site.json -> shell 1, config untouched', ()=>{
 		let config = {title: 'Env'};
 		shell.brand(config, site);
 		assert.deepStrictEqual(config, {title: 'Env'});
-		assert.deepStrictEqual(shell.locals(p, site), {version: 1, base: shell.SHARED_BASE, manifest: null, header: null, head: ''});
+		assert.deepStrictEqual(shell.locals(p, site), {version: 1, base: shell.SHARED_BASE, header: null, head: ''});
 	}
 });
 
@@ -42,14 +42,14 @@ test('shell 1 site.json does not change branding or head', ()=>{
 });
 
 test('shell 2 applies brand/theme and uses the site project client base', ()=>{
-	let p = proj({'site.json': JSON.stringify({platform: {shell: 2}, brand: {name: 'Site', favicon: '/f.png', description: 'd'}, theme: {primary: 'red', accent: 'grey'}}), 'manifest.json': '{}', 'head.html': '<script>t</script>', 'app.js': 'x'});
+	let p = proj({'site.json': JSON.stringify({platform: {shell: 2}, brand: {name: 'Site', favicon: '/f.png', description: 'd'}, theme: {primary: 'red', accent: 'grey'}}), 'head.html': '<script>t</script>', 'app.js': 'x'});
 	let site = shell.read(p);
 	let config = shell.brand({title: 'Env', color: {primary: 'blue', customPrimary: {}}}, site);
 	assert.strictEqual(config.title, 'Site');
 	assert.strictEqual(config.favicon, '/f.png');
 	assert.strictEqual(config.description, 'd');
 	assert.deepStrictEqual(config.color, {primary: 'red', customPrimary: {}, secondary: 'grey'});
-	assert.deepStrictEqual(shell.locals(p, site), {version: 2, base: '/project/site/component/', manifest: '/component/manifest.json', header: null, head: '<script>t</script>'});
+	assert.deepStrictEqual(shell.locals(p, site), {version: 2, base: '/project/site/component/', header: null, head: '<script>t</script>'});
 	assert.deepStrictEqual(config.site, {brand: {name: 'Site', logo: '', tagline: ''}, nav: []});
 });
 
@@ -58,7 +58,7 @@ test('shell 2 without app.js in the site project -> MISSING_CLIENT once, shell 1
 	let site = {platform: {shell: 2}};
 	let out = quiet(()=>{
 		for(let c of [undefined, {}, proj({'site.css': 'x'})])
-			assert.deepStrictEqual(shell.locals(c, site), {version: 1, base: shell.SHARED_BASE, manifest: null, header: null, head: ''});
+			assert.deepStrictEqual(shell.locals(c, site), {version: 1, base: shell.SHARED_BASE, header: null, head: ''});
 	});
 	assert.strictEqual(out.length, 1);
 	assert.ok(out[0].startsWith('MISSING_CLIENT'));
@@ -103,11 +103,11 @@ test('templates: shell 1 keeps shared URLs; shell 2 uses the site project client
 		assert.ok(!sc.includes('/project/site/'));
 		assert.ok(!h.includes('<script>t</script>'));
 	}
-	let s2 = {version: 2, base: '/project/site/component/', manifest: '/component/manifest.json', header: '/project/site/component/header.html', head: '<script>t</script>'};
+	let s2 = {version: 2, base: '/project/site/component/', header: '/project/site/component/header.html', head: '<script>t</script>'};
 	let h = render('partials/head.ejs', s2), sc = render('partials/scripts.ejs', s2), page = render('pages/index.ejs', s2);
 	assert.ok(!h.includes('href="/project/site/component/site.css"'), 'shell 2 loads site.css once');
 	assert.strictEqual(h.split('site.css').length - 1, 1);
-	assert.ok(h.includes('<link rel="manifest" href="/component/manifest.json">'));
+	assert.ok(h.includes('<link rel="manifest" href="/manifest.json">'));
 	assert.strictEqual(h.split('<script>t</script>').length, 2);
 	for(let f of ['app.js', 'services.js', 'directives.js'])
 		assert.ok(sc.includes(`src="/project/site/component/${f}"`), f);
