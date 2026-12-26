@@ -43,6 +43,12 @@ test('manifest per host: main values, then the sub-site overrides; colors from t
 	assert.strictEqual(m.app.manifest.id, '/me');
 	assert.strictEqual(m.app.manifest.scope, '/');
 	assert.strictEqual(m.app.manifest.display, 'standalone');
+	assert.deepStrictEqual(m.app.manifest.share_target, {
+		action: '/project/app/cloud/share',
+		method: 'POST',
+		enctype: 'multipart/form-data',
+		params: {title: 'title', text: 'text', url: 'url', files: [{name: 'file', accept: ['*/*']}]}
+	});
 	assert.strictEqual(m.app.manifest.theme_color, '#fbf8f2');
 	assert.strictEqual(m.app.manifest.background_color, '#faf6ee');
 	assert.deepStrictEqual(m.app.manifest.icons.map(i=>[i.sizes, i.purpose]), [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]);
@@ -55,6 +61,8 @@ test('manifest per host: main values, then the sub-site overrides; colors from t
 	assert.strictEqual(s.app.manifest.name, 'Sub Site');
 	assert.strictEqual(s.app.manifest.short_name, 'Sub');
 	assert.strictEqual(s.app.manifest.start_url, '/me');
+	assert.strictEqual(s.app.manifest.id, '/me');
+	assert.deepStrictEqual(s.app.manifest.share_target, m.app.manifest.share_target);
 	assert.strictEqual(s.app.manifest.theme_color, '#123');
 	assert.strictEqual(s.app.manifest.background_color, '#f6f7ef');
 	assert.ok(s.app.manifest.icons[2].src.startsWith('https://res.cloudinary.com/other/image/upload/w_410,h_410,c_pad,b_transparent/w_512,h_512,c_pad,b_rgb:f6f7ef,f_png/v9/sub.png'));
@@ -99,6 +107,9 @@ test('route: 200 manifest with no-cache and Vary Host; 500 with the names when s
 	assert.strictEqual(ok.res.headers['vary'], 'Host');
 	assert.ok(ok.res.headers['content-type'].startsWith('application/manifest+json'));
 	assert.strictEqual(JSON.parse(ok.body).name, 'Sub Site');
+	assert.strictEqual(JSON.parse(ok.body).id, '/me');
+	assert.strictEqual(JSON.parse(ok.body).start_url, '/me');
+	assert.strictEqual(JSON.parse(ok.body).share_target.action, '/project/app/cloud/share');
 	let bad = sc({title: 'Only title'});
 	let r = await new Promise(resolve=>{
 		let res = {headers: {}, statusCode: 200, setHeader(k, v){ this.headers[k.toLowerCase()] = v; }, status(n){ this.statusCode = n; return this; }, json(b){ resolve({res: this, body: b}); }, send(){}};

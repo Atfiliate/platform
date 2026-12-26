@@ -74,7 +74,18 @@ function build(config, project){
 			{src: clear(192), sizes: '192x192', type: 'image/png', purpose: 'any'},
 			{src: clear(512), sizes: '512x512', type: 'image/png', purpose: 'any'},
 			{src: solid(512, 410), sizes: '512x512', type: 'image/png', purpose: 'maskable'}
-		]
+		],
+		share_target: {
+			action: '/project/app/cloud/share',
+			method: 'POST',
+			enctype: 'multipart/form-data',
+			params: {
+				title: 'title',
+				text: 'text',
+				url: 'url',
+				files: [{name: 'file', accept: ['*/*']}]
+			}
+		}
 	};
 	if(config.description) manifest.description = String(config.description);
 	return {errors, app: {
